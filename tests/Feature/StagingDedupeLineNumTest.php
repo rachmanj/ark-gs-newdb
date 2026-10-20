@@ -47,7 +47,18 @@ class StagingDedupeLineNumTest extends TestCase
         ]);
 
         $this->assertTrue(StagingModuleDedupe::grpoRowExists('PO-1', '260507628', 'CONSIGNMENT', null));
-        $this->assertFalse(StagingModuleDedupe::grpoRowExists('PO-1', '260507628', 'CONSIGNMENT', 0));
+    }
+
+    public function test_grpo_legacy_null_line_num_matches_numbered_caller(): void
+    {
+        Grpo::create([
+            'po_no' => 'PO-1',
+            'grpo_no' => '260507628',
+            'item_code' => 'CONSIGNMENT',
+            'line_num' => null,
+        ]);
+
+        $this->assertTrue(StagingModuleDedupe::grpoRowExists('PO-1', '260507628', 'CONSIGNMENT', 3));
     }
 
     public function test_migi_same_item_different_line_num_are_not_duplicates(): void

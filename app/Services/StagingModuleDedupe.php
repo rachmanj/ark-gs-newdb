@@ -86,7 +86,12 @@ class StagingModuleDedupe
         if ($lineNum === null || $lineNum === '') {
             $query->whereNull($column);
         } else {
-            $query->where($column, (int) $lineNum);
+            // Pre-column rows keep line_num NULL; treat them as a possible match so resync does not re-insert.
+            // Rows that already have line_num set still match only that line number (or legacy NULL).
+            $n = (int) $lineNum;
+            $query->where(function ($q) use ($column, $n) {
+                $q->where($column, $n)->orWhereNull($column);
+            });
         }
     }
 }
