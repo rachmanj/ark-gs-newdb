@@ -12,7 +12,7 @@ class StagingModuleDedupe
     /**
      * Natural key: one GRPO line from SAP (PO + GRPO + item).
      */
-    public static function grpoRowExists($poNo, $grpoNo, $itemCode): bool
+    public static function grpoRowExists($poNo, $grpoNo, $itemCode, $lineNum = null): bool
     {
         $poNo = $poNo !== null && $poNo !== '' ? (string) $poNo : null;
         $grpoNo = $grpoNo !== null && $grpoNo !== '' ? (string) $grpoNo : null;
@@ -22,6 +22,7 @@ class StagingModuleDedupe
         self::whereNullableString($q, 'po_no', $poNo);
         self::whereNullableString($q, 'grpo_no', $grpoNo);
         self::whereNullableString($q, 'item_code', $itemCode);
+        self::whereNullableLineNum($q, 'line_num', $lineNum);
 
         return $q->exists();
     }
@@ -29,7 +30,7 @@ class StagingModuleDedupe
     /**
      * Natural key: one MIGI / Incoming line (posting date + doc + item + project + dept).
      */
-    public static function migiStyleRowExists(string $modelClass, $postingDate, $docType, $docNo, $itemCode, $projectCode, $deptCode): bool
+    public static function migiStyleRowExists(string $modelClass, $postingDate, $docType, $docNo, $itemCode, $projectCode, $deptCode, $lineNum = null): bool
     {
         $q = $modelClass::query();
 
@@ -50,6 +51,7 @@ class StagingModuleDedupe
         self::whereNullableString($q, 'item_code', $itemCode);
         self::whereNullableString($q, 'project_code', $projectCode);
         self::whereNullableString($q, 'dept_code', $deptCode);
+        self::whereNullableLineNum($q, 'line_num', $lineNum);
 
         return $q->exists();
     }
@@ -76,6 +78,15 @@ class StagingModuleDedupe
             });
         } else {
             $query->where($column, $v);
+        }
+    }
+
+    private static function whereNullableLineNum($query, string $column, $lineNum): void
+    {
+        if ($lineNum === null || $lineNum === '') {
+            $query->whereNull($column);
+        } else {
+            $query->where($column, (int) $lineNum);
         }
     }
 }

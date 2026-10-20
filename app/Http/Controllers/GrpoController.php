@@ -95,6 +95,7 @@ class GrpoController extends Controller
                         'grpo_date' => $this->convertSqlDate($row->grpo_date ?? null),
                         'po_delivery_status' => $row->po_delivery_status ?? null,
                         'grpo_no' => $row->grpo_no ?? null,
+                        'line_num' => isset($row->line_num) ? (int) $row->line_num : null,
                         'vendor_code' => $row->vendor_code ?? null,
                         'unit_no' => $row->unit_no ?? null,
                         'item_code' => $row->item_code ?? null,
@@ -110,7 +111,7 @@ class GrpoController extends Controller
                         'batch' => 1,
                     ];
 
-                    if ($dedupe && StagingModuleDedupe::grpoRowExists($grpoData['po_no'], $grpoData['grpo_no'], $grpoData['item_code'])) {
+                    if ($dedupe && StagingModuleDedupe::grpoRowExists($grpoData['po_no'], $grpoData['grpo_no'], $grpoData['item_code'], $grpoData['line_num'])) {
                         $skippedCount++;
                         continue;
                     }

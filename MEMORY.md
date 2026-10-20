@@ -1,5 +1,5 @@
 **Purpose**: AI's persistent knowledge base for project context and learnings
-**Last Updated**: 2026-10-01
+**Last Updated**: 2026-10-20
 
 ## Memory Maintenance Guidelines
 
@@ -26,6 +26,16 @@
 ---
 
 ## Project Memory Entries
+
+### [026] Staging SAP dedupe includes line_num (2026-10-20) ✅ COMPLETE
+
+**Challenge**: GRPO/MIGI/Incoming sync skipped document lines when multiple rows shared the same item code (e.g. GRPO 260507628 / CONSIGNMENT).
+
+**Solution**: Store SAP `LineNum` as `line_num`; extend `StagingModuleDedupe::grpoRowExists` / `migiStyleRowExists` to match on line; null `line_num` preserves legacy duplicate detection for rows imported before the column existed.
+
+**Key Learning**: Natural keys for SAP document lines must include line number, not item code alone.
+
+---
 
 ### [025] Export Center SAP report modules via OUQR (2026-10-01) ✅ COMPLETE
 

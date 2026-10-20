@@ -91,6 +91,7 @@ class MigiController extends Controller
                         'posting_date' => $this->convertSqlDate($row->posting_date ?? null),
                         'doc_type' => $row->doc_type ?? null,
                         'doc_no' => $row->doc_no ?? null,
+                        'line_num' => isset($row->line_num) ? (int) $row->line_num : null,
                         'project_code' => $row->project_code ?? null,
                         'dept_code' => $row->dept_code ?? null,
                         'item_code' => $row->item_code ?? null,
@@ -106,7 +107,8 @@ class MigiController extends Controller
                         $migiData['doc_no'],
                         $migiData['item_code'],
                         $migiData['project_code'],
-                        $migiData['dept_code']
+                        $migiData['dept_code'],
+                        $migiData['line_num']
                     )) {
                         $skippedCount++;
                         continue;

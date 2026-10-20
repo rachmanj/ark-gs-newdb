@@ -28,6 +28,7 @@ class SapService
                 [OPOR].U_MIS_DeliveryTime AS po_delivery_date,
                 [OPDN].DocDate AS grpo_date,
                 [OPDN].DocNum AS grpo_no,
+                [PDN1].LineNum AS line_num,
                 CASE OPOR.U_ARK_DelivStat WHEN 'Y' THEN 'Delivered' WHEN 'N' THEN 'Not Delivered' END AS po_delivery_status,
                 [OPOR].CardCode AS vendor_code,
                 [PDN1].OcrCode AS dept_code,
@@ -98,12 +99,13 @@ class SapService
                 T12.OcrCode AS dept_code,
                 T11.ItemCode AS item_code,
                 T11.Quantity AS qty,
-                T11.unitMsr AS uom
+                T11.unitMsr AS uom,
+                T11.LineNum AS line_num
             FROM OPDN T10
             INNER JOIN PDN1 T11 ON T10.DocEntry = T11.DocEntry
             INNER JOIN OOCR T12 ON T11.OcrCode = T12.OcrCode
             WHERE T10.[DocDate] >= ? AND T10.[DocDate] <= ?
-            GROUP BY T11.Project, T10.DocDate, T10.ObjType, T10.DocNum, T10.Comments, T11.DocEntry, T12.OcrCode, T11.ItemCode, T11.Dscription, T11.Quantity, T11.unitMsr
+            GROUP BY T11.Project, T10.DocDate, T10.ObjType, T10.DocNum, T10.Comments, T11.DocEntry, T12.OcrCode, T11.ItemCode, T11.Dscription, T11.Quantity, T11.unitMsr, T11.LineNum
             
             UNION
             
@@ -119,12 +121,13 @@ class SapService
                 T12.OcrCode AS dept_code,
                 T11.ItemCode AS item_code,
                 T11.Quantity AS qty,
-                T11.unitMsr AS uom
+                T11.unitMsr AS uom,
+                T11.LineNum AS line_num
             FROM OIGN T10
             INNER JOIN IGN1 T11 ON T10.DocEntry = T11.DocEntry
             INNER JOIN OOCR T12 ON T11.OcrCode = T12.OcrCode
             WHERE T10.[DocDate] >= ? AND T10.[DocDate] <= ?
-            GROUP BY T10.U_MIS_Prepared, T11.Project, T10.DocDate, T10.ObjType, T10.DocNum, T10.Comments, T11.DocEntry, T12.OcrCode, T11.ItemCode, T11.Dscription, T11.Quantity, T11.unitMsr
+            GROUP BY T10.U_MIS_Prepared, T11.Project, T10.DocDate, T10.ObjType, T10.DocNum, T10.Comments, T11.DocEntry, T12.OcrCode, T11.ItemCode, T11.Dscription, T11.Quantity, T11.unitMsr, T11.LineNum
             
             UNION
             
@@ -140,12 +143,13 @@ class SapService
                 T12.OcrCode AS dept_code,
                 T11.ItemCode AS item_code,
                 T11.Quantity AS qty,
-                T11.unitMsr AS uom
+                T11.unitMsr AS uom,
+                T11.LineNum AS line_num
             FROM ORPD T10
             INNER JOIN RPD1 T11 ON T10.DocEntry = T11.DocEntry
             INNER JOIN OOCR T12 ON T11.OcrCode = T12.OcrCode
             WHERE T10.[DocDate] >= ? AND T10.[DocDate] <= ?
-            GROUP BY T10.U_MIS_Prepared, T11.Project, T10.DocDate, T10.ObjType, T10.DocNum, T10.Comments, T11.DocEntry, T12.OcrCode, T11.ItemCode, T11.Dscription, T11.Quantity, T11.unitMsr
+            GROUP BY T10.U_MIS_Prepared, T11.Project, T10.DocDate, T10.ObjType, T10.DocNum, T10.Comments, T11.DocEntry, T12.OcrCode, T11.ItemCode, T11.Dscription, T11.Quantity, T11.unitMsr, T11.LineNum
             ORDER BY doc_no
         ";
 
@@ -188,12 +192,13 @@ class SapService
                 T12.OcrCode AS dept_code,
                 T11.ItemCode AS item_code,
                 T11.Quantity AS qty,
-                T11.unitMsr AS uom
+                T11.unitMsr AS uom,
+                T11.LineNum AS line_num
             FROM ODLN T10
             INNER JOIN DLN1 T11 ON T10.DocEntry = T11.DocEntry
             INNER JOIN OOCR T12 ON T11.OcrCode = T12.OcrCode
             WHERE T10.[DocDate] >= ? AND T10.[DocDate] <= ?
-            GROUP BY T11.Project, T10.DocDate, T10.ObjType, T10.DocNum, T10.Comments, T11.DocEntry, T12.OcrCode, T11.ItemCode, T11.Dscription, T11.Quantity, T11.unitMsr
+            GROUP BY T11.Project, T10.DocDate, T10.ObjType, T10.DocNum, T10.Comments, T11.DocEntry, T12.OcrCode, T11.ItemCode, T11.Dscription, T11.Quantity, T11.unitMsr, T11.LineNum
             
             UNION
             
@@ -208,12 +213,13 @@ class SapService
                 T12.OcrCode AS dept_code,
                 T11.ItemCode AS item_code,
                 T11.Quantity AS qty,
-                T11.unitMsr AS uom
+                T11.unitMsr AS uom,
+                T11.LineNum AS line_num
             FROM OIGE T10
             INNER JOIN IGE1 T11 ON T10.DocEntry = T11.DocEntry
             INNER JOIN OOCR T12 ON T11.OcrCode = T12.OcrCode
             WHERE T10.[DocDate] >= ? AND T10.[DocDate] <= ?
-            GROUP BY T10.U_MIS_Prepared, T11.Project, T10.DocDate, T10.ObjType, T10.DocNum, T10.Comments, T11.DocEntry, T12.OcrCode, T11.ItemCode, T11.Dscription, T11.Quantity, T11.unitMsr, T11.BaseRef
+            GROUP BY T10.U_MIS_Prepared, T11.Project, T10.DocDate, T10.ObjType, T10.DocNum, T10.Comments, T11.DocEntry, T12.OcrCode, T11.ItemCode, T11.Dscription, T11.Quantity, T11.unitMsr, T11.BaseRef, T11.LineNum
             ORDER BY doc_no
         ";
 
