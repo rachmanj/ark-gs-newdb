@@ -83,6 +83,11 @@
             </div>
 
             <!-- Charts -->
+            <p class="text-muted small mb-2">
+                Charts below exclude SOLAR and fuel warehouses: Rp {{ number_format($fuelInfo['fuel_value'], 2, ',', '.') }}
+                of total Rp {{ number_format($fuelInfo['total_value_all'], 2, ',', '.') }}
+                ({{ number_format($fuelInfo['fuel_rows']) }} of {{ number_format($fuelInfo['total_rows']) }} rows).
+            </p>
             <div class="row">
                 <div class="col-lg-6 mb-4">
                     <div class="card shadow-sm border-0">
@@ -117,6 +122,29 @@
             <div class="row">
                 <div class="col-lg-6 mb-4">
                     <div class="card shadow-sm border-0">
+                        <div class="card-header bg-gradient-warning text-white border-0">
+                            <h3 class="card-title">
+                                <i class="fas fa-gas-pump mr-1"></i> Fuel (BBM) Inventory Value
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <p class="mb-1 small">
+                                <strong>Total Fuel:</strong> Rp {{ number_format($fuelChart['total'], 2, ',', '.') }}
+                            </p>
+                            <p class="mb-2 small text-muted">
+                                {{ number_format(count($fuelChart['labels'])) }} fuel warehouse{{ count($fuelChart['labels']) === 1 ? '' : 's' }}
+                            </p>
+                            <div class="chart-container" style="position: relative; height:320px;">
+                                <canvas id="fuelValueChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-6 mb-4">
+                    <div class="card shadow-sm border-0">
                         <div class="card-header bg-gradient-success text-white border-0">
                             <h3 class="card-title">
                                 <i class="fas fa-tags mr-1"></i> Value by Category
@@ -133,7 +161,7 @@
                     <div class="card shadow-sm border-0">
                         <div class="card-header bg-gradient-secondary text-white border-0">
                             <h3 class="card-title">
-                                <i class="fas fa-chart-line mr-1"></i> Total Value Trend (Last 12 Months)
+                                <i class="fas fa-chart-line mr-1"></i> Total Value Trend (Last 12 Months) - Excluding Fuel
                             </h3>
                         </div>
                         <div class="card-body">
@@ -246,6 +274,7 @@
         var projectInstockChartData = @json($projectInstockChart);
         var categoryValueChartData = @json($categoryValueChart);
         var monthlyTrendChartData = @json($monthlyTrendChart);
+        var fuelChartData = @json($fuelChart);
 
         var palette = [
             'rgba(60, 141, 188, 0.8)', 'rgba(0, 166, 90, 0.8)', 'rgba(243, 156, 18, 0.8)',
@@ -317,6 +346,44 @@
                         callbacks: {
                             label: function(context) {
                                 return idrFormatter.format(context.parsed.y);
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return idrFormatter.format(value);
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        new Chart(document.getElementById('fuelValueChart').getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: fuelChartData.labels,
+                datasets: [{
+                    label: 'Fuel Value',
+                    data: fuelChartData.values,
+                    backgroundColor: 'rgba(243, 156, 18, 0.8)'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return 'Rp ' + idrFormatter.format(context.parsed.y);
                             }
                         }
                     }

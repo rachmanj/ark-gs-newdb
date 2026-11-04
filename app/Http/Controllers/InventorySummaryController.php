@@ -14,6 +14,10 @@ class InventorySummaryController extends Controller
 
     private const NO_PROJECT_LABEL = '(tanpa project)';
 
+    private const FUEL_WHS_SUFFIX = '-FUE';
+
+    private const SOLAR_ITEM_NAME = 'SOLAR';
+
     public function index()
     {
         $latestSnapshot = InventorySnapshot::query()
@@ -35,9 +39,24 @@ class InventorySummaryController extends Controller
             'projectInstockChart' => $this->buildProjectInstockChart($snapshot),
             'categoryValueChart' => $this->buildCategoryValueChart($snapshot),
             'monthlyTrendChart' => $this->buildMonthlyTrendChart(),
+            'fuelChart' => $this->buildFuelValueChart($snapshot),
+            'fuelInfo' => $this->buildFuelInfo($snapshot),
             'instockPivot' => $this->buildPivot($snapshot, 'instock'),
             'valuePivot' => $this->buildPivot($snapshot, 'total_value'),
         ]);
+    }
+
+    /**
+     * Keluarkan baris gudang fuel (-FUE) dan item SOLAR dari agregasi chart non-BBM.
+     */
+    private function excludeFuelRows($query)
+    {
+        return $query
+            ->where('whs_code', 'NOT LIKE', '%'.self::FUEL_WHS_SUFFIX)
+            ->where(function ($q) {
+                $q->whereNull('item_name')
+                    ->orWhere('item_name', '!=', self::SOLAR_ITEM_NAME);
+            });
     }
 
     private function buildWarningMessage(?InventorySnapshot $latest, ?InventorySnapshot $success): ?string
@@ -73,8 +92,10 @@ class InventorySummaryController extends Controller
             return ['labels' => [], 'values' => []];
         }
 
-        $rows = InventoryItem::query()
-            ->where('snapshot_id', $snapshot->id)
+        $query = InventoryItem::query()->where('snapshot_id', $snapshot->id);
+        $this->excludeFuelRows($query);
+
+        $rows = $query
             ->selectRaw('whs_code, whs_name, SUM(total_value) as value')
             ->groupBy('whs_code', 'whs_name')
             ->orderByDesc('value')
@@ -93,6 +114,60 @@ class InventorySummaryController extends Controller
         return [
             'labels' => $rows->pluck('label')->values()->all(),
             'values' => $rows->pluck('value')->values()->all(),
+        ];
+    }
+
+    private function buildFuelValueChart(?InventorySnapshot $snapshot): array
+    {
+        if (! $snapshot) {
+            return ['labels' => [], 'values' => [], 'total' => 0.0];
+        }
+
+        $rows = InventoryItem::query()
+            ->where('snapshot_id', $snapshot->id)
+            ->where(function ($q) {
+                $q->where('whs_code', 'LIKE', '%'.self::FUEL_WHS_SUFFIX)
+                    ->orWhere('item_name', self::SOLAR_ITEM_NAME);
+            })
+            ->selectRaw('whs_code, whs_name, SUM(total_value) as value')
+            ->groupBy('whs_code', 'whs_name')
+            ->orderByDesc('value')
+            ->get()
+            ->map(fn ($row) => [
+                'label' => $row->whs_name ?: $row->whs_code,
+                'value' => (float) $row->value,
+            ]);
+
+        return [
+            'labels' => $rows->pluck('label')->values()->all(),
+            'values' => $rows->pluck('value')->values()->all(),
+            'total' => (float) $rows->sum('value'),
+        ];
+    }
+
+    private function buildFuelInfo(?InventorySnapshot $snapshot): array
+    {
+        if (! $snapshot) {
+            return [
+                'total_value_all' => 0.0,
+                'fuel_value' => 0.0,
+                'fuel_rows' => 0,
+                'total_rows' => 0,
+            ];
+        }
+
+        $fuelQuery = InventoryItem::query()
+            ->where('snapshot_id', $snapshot->id)
+            ->where(function ($q) {
+                $q->where('whs_code', 'LIKE', '%'.self::FUEL_WHS_SUFFIX)
+                    ->orWhere('item_name', self::SOLAR_ITEM_NAME);
+            });
+
+        return [
+            'total_value_all' => (float) $snapshot->total_value,
+            'fuel_value' => (float) (clone $fuelQuery)->sum('total_value'),
+            'fuel_rows' => (clone $fuelQuery)->count(),
+            'total_rows' => (int) ($snapshot->row_count ?? 0),
         ];
     }
 
@@ -152,7 +227,15 @@ class InventorySummaryController extends Controller
                 ->orderByDesc('id')
                 ->first();
 
-            $values[] = $snap ? (float) $snap->total_value : null;
+            if (! $snap) {
+                $values[] = null;
+
+                continue;
+            }
+
+            $query = InventoryItem::query()->where('snapshot_id', $snap->id);
+            $this->excludeFuelRows($query);
+            $values[] = (float) $query->sum('total_value');
         }
 
         return ['labels' => $labels, 'values' => $values];
