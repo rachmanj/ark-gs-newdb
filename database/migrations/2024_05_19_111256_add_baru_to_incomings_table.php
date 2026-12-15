@@ -13,6 +13,10 @@ class AddBaruToIncomingsTable extends Migration
      */
     public function up()
     {
+        if (Schema::hasColumn('incomings', 'batch')) {
+            return;
+        }
+
         Schema::table('incomings', function (Blueprint $table) {
             $table->string('batch', 10)->default(null)->after('uom');
         });

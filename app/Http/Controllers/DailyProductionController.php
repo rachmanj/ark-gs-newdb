@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\DailyProduction;
+use App\Services\DashboardAggregationCache;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Imports\DailyProductionsImport;
 use Illuminate\Support\Facades\Auth;
@@ -13,6 +15,8 @@ use Carbon\Carbon;
 
 class DailyProductionController extends Controller
 {
+    private const KNOWN_PROJECTS = ['011C', '017C', '021C', '022C', '023C', '025C', '026C', 'APS'];
+
     /**
      * Projects that are CLOSED (no longer producing) and must be hidden from
      * the daily production overview starting from the given period (year, month),
@@ -342,28 +346,11 @@ class DailyProductionController extends Controller
 
     public function store(Request $request)
     {
-        $data = $request->validate([
-            'date' => 'required|date',
-            'project' => 'required|string',
-            'day_shift' => 'nullable|integer',
-            'night_shift' => 'nullable|integer',
-            'mtd_ff_actual' => 'nullable|integer',
-            'mtd_ff_plan' => 'nullable|integer',
-            'mtd_rain_actual' => 'nullable|integer',
-            'mtd_rain_plan' => 'nullable|integer',
-            'mtd_haul_dist_actual' => 'nullable|integer',
-            'mtd_haul_dist_plan' => 'nullable|integer',
-            'limestone_day_shift' => 'nullable|integer',
-            'limestone_swing_shift' => 'nullable|integer',
-            'limestone_night_shift' => 'nullable|integer',
-            'shalestone_day_shift' => 'nullable|integer',
-            'shalestone_swing_shift' => 'nullable|integer',
-            'shalestone_night_shift' => 'nullable|integer',
-        ]);
-
+        $data = $this->validatedProductionData($request);
         $data['created_by'] = Auth::id();
 
         DailyProduction::create($data);
+        DashboardAggregationCache::forgetDaily();
 
         return redirect()->route('daily-production.index')->with('success', 'Daily production data created successfully!');
     }
@@ -380,26 +367,9 @@ class DailyProductionController extends Controller
 
     public function update(Request $request, DailyProduction $dailyProduction)
     {
-        $data = $request->validate([
-            'date' => 'required|date',
-            'project' => 'required|string',
-            'day_shift' => 'nullable|integer',
-            'night_shift' => 'nullable|integer',
-            'mtd_ff_actual' => 'nullable|integer',
-            'mtd_ff_plan' => 'nullable|integer',
-            'mtd_rain_actual' => 'nullable|integer',
-            'mtd_rain_plan' => 'nullable|integer',
-            'mtd_haul_dist_actual' => 'nullable|integer',
-            'mtd_haul_dist_plan' => 'nullable|integer',
-            'limestone_day_shift' => 'nullable|integer',
-            'limestone_swing_shift' => 'nullable|integer',
-            'limestone_night_shift' => 'nullable|integer',
-            'shalestone_day_shift' => 'nullable|integer',
-            'shalestone_swing_shift' => 'nullable|integer',
-            'shalestone_night_shift' => 'nullable|integer',
-        ]);
-
+        $data = $this->validatedProductionData($request);
         $dailyProduction->update($data);
+        DashboardAggregationCache::forgetDaily();
 
         return redirect()->route('daily-production.index')->with('success', 'Daily production data updated successfully!');
     }
@@ -407,6 +377,7 @@ class DailyProductionController extends Controller
     public function destroy(DailyProduction $dailyProduction)
     {
         $dailyProduction->delete();
+        DashboardAggregationCache::forgetDaily();
 
         return redirect()->route('daily-production.index')->with('success', 'Daily production data deleted successfully!');
     }
@@ -464,10 +435,34 @@ class DailyProductionController extends Controller
         // Implementation for exporting current year data
     }
 
+    private function validatedProductionData(Request $request): array
+    {
+        return $request->validate([
+            'date' => ['required', 'date'],
+            'project' => ['required', 'string', 'max:20', Rule::in(self::KNOWN_PROJECTS)],
+            'day_shift' => ['nullable', 'numeric', 'min:0'],
+            'night_shift' => ['nullable', 'numeric', 'min:0'],
+            'mtd_ff_actual' => ['nullable', 'numeric', 'min:0'],
+            'mtd_ff_plan' => ['nullable', 'numeric', 'min:0'],
+            'mtd_rain_actual' => ['nullable', 'numeric', 'min:0'],
+            'mtd_rain_plan' => ['nullable', 'numeric', 'min:0'],
+            'mtd_haul_dist_actual' => ['nullable', 'numeric', 'min:0'],
+            'mtd_haul_dist_plan' => ['nullable', 'numeric', 'min:0'],
+            'limestone_day_shift' => ['nullable', 'numeric', 'min:0'],
+            'limestone_swing_shift' => ['nullable', 'numeric', 'min:0'],
+            'limestone_night_shift' => ['nullable', 'numeric', 'min:0'],
+            'shalestone_day_shift' => ['nullable', 'numeric', 'min:0'],
+            'shalestone_swing_shift' => ['nullable', 'numeric', 'min:0'],
+            'shalestone_night_shift' => ['nullable', 'numeric', 'min:0'],
+        ]);
+    }
+
     public function truncate()
     {
         try {
             DailyProduction::truncate();
+            DashboardAggregationCache::forgetDaily();
+
             return redirect()->route('daily-production.index')->with('success', 'All daily production data has been deleted!');
         } catch (\Exception $e) {
             return redirect()->route('daily-production.index')->with('error', 'Failed to delete data: ' . $e->getMessage());

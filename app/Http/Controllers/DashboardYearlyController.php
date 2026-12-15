@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class DashboardYearlyController extends Controller
 {
@@ -19,11 +21,29 @@ class DashboardYearlyController extends Controller
             ->orderBy('date', 'desc')
             ->get();
 
-        $multiYearData = $this->getMultiYearChartData();
-        $currentYearStats = $this->getCurrentYearStats();
-        $data = $this->getCurrentYearPreviewData();
+        $dashboardLoadError = null;
+        $multiYearData = [];
+        $currentYearStats = [];
+        $data = [];
 
-        return view('dashboard.yearly.index', compact('years', 'multiYearData', 'currentYearStats', 'data'));
+        try {
+            $multiYearData = $this->getMultiYearChartData();
+            $currentYearStats = $this->getCurrentYearStats();
+            $data = $this->getCurrentYearPreviewData();
+        } catch (Throwable $e) {
+            Log::channel('dashboard')->error('Yearly dashboard index aggregation failed', [
+                'exception' => $e,
+            ]);
+            $dashboardLoadError = 'Yearly dashboard preview data could not be loaded. Please try again later.';
+        }
+
+        return view('dashboard.yearly.index', compact(
+            'years',
+            'multiYearData',
+            'currentYearStats',
+            'data',
+            'dashboardLoadError'
+        ));
     }
 
     public function display(Request $request)
@@ -39,25 +59,32 @@ class DashboardYearlyController extends Controller
             ->orderBy('date', 'desc')
             ->get();
 
-        if ($request->year !== 'this_year') {
-            $year_title = $request->year;
+        $dashboardLoadError = null;
+        $data = null;
 
-            $data = app(YearlyHIstoryController::class)->index($request->year);
-
-            return view('dashboard.yearly.new_display', [
-                'year_title' => $year_title,
-                'years' => $years,
-                'data' => $data,
+        try {
+            if ($request->year !== 'this_year') {
+                $year_title = $request->year;
+                $data = app(YearlyHIstoryController::class)->index($request->year);
+            } else {
+                $year_title = 'This Year';
+                $data = app(YearlyIndexController::class)->index();
+            }
+        } catch (Throwable $e) {
+            Log::channel('dashboard')->error('Yearly dashboard display aggregation failed', [
+                'year' => $request->year,
+                'exception' => $e,
             ]);
-        } else {
-            $data = app(YearlyIndexController::class)->index();
-
-            return view('dashboard.yearly.new_display', [
-                'year_title' => 'This Year',
-                'years' => $years,
-                'data' => $data,
-            ]);
+            $dashboardLoadError = 'Yearly dashboard data could not be loaded. Please try again later.';
+            $year_title = $request->year !== 'this_year' ? $request->year : 'This Year';
         }
+
+        return view('dashboard.yearly.new_display', [
+            'year_title' => $year_title ?? $request->year,
+            'years' => $years,
+            'data' => $data,
+            'dashboardLoadError' => $dashboardLoadError,
+        ]);
     }
 
     public function export(Request $request)

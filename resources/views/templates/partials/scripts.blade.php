@@ -8,5 +8,6 @@
 <script src="{{ asset('adminlte/dist/js/demo.js') }}"></script>
 <!-- Axios -->
 <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="{{ asset('js/ark-theme.js') }}"></script>
 
 @yield('scripts')

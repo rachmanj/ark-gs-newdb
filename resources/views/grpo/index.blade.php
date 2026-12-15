@@ -9,6 +9,7 @@
 @endsection
 
 @section('content')
+    @include('templates.partials.truncate-form', ['truncateRoute' => route('grpo.truncate')])
     <div class="row">
         <div class="col-12">
             <div class="card">
@@ -250,7 +251,7 @@
                 cancelButtonText: 'Cancel'
             }).then((result) => {
                 if (result.isConfirmed) {
-                    window.location.href = '{{ route('grpo.truncate') }}';
+                    document.getElementById('ark-truncate-form').submit();
                 }
             });
         }

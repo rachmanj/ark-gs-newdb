@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\History;
 use App\Models\Budget;
+use App\Models\History;
+use App\Services\DashboardAggregationCache;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class MonthlyHistoryController extends Controller
 {
@@ -13,15 +15,22 @@ class MonthlyHistoryController extends Controller
 
     public function index($date)
     {
-        $montly = [
-            'date' => $date,
-            'reguler' => $this->reguler_history_monthly($date),
-            'capex' => $this->capex_history_monthly($date),
-            'grpo' => $this->grpo_history_monthly($date),
-            'npi' => $this->npi_history_monthly($date),
-        ];
+        $year = (int) substr($date, 0, 4);
+        $month = (int) substr($date, 5, 2);
 
-        return $montly;
+        return Cache::remember(
+            DashboardAggregationCache::monthlyKey($date),
+            DashboardAggregationCache::ttlForMonth($year, $month),
+            function () use ($date) {
+                return [
+                    'date' => $date,
+                    'reguler' => $this->reguler_history_monthly($date),
+                    'capex' => $this->capex_history_monthly($date),
+                    'grpo' => $this->grpo_history_monthly($date),
+                    'npi' => $this->npi_history_monthly($date),
+                ];
+            }
+        );
     }
 
     public function reguler_history_monthly($date)

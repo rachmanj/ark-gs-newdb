@@ -1,0 +1,265 @@
+:root {
+    --ark-primary: #1565c0;
+    --ark-primary-dark: #0d47a1;
+    --ark-accent: #00897b;
+    --ark-surface: #ffffff;
+    --ark-page-bg: #eef2f7;
+    --ark-text: #1a2332;
+    --ark-muted: #5c6b7a;
+    --ark-border: #d8e0ea;
+    --ark-radius: 0.65rem;
+    --ark-shadow: 0 0.25rem 1rem rgba(13, 71, 161, 0.08);
+    --ark-nav-gradient: linear-gradient(90deg, #0d47a1 0%, #1565c0 55%, #1976d2 100%);
+}
+
+html.dark-mode {
+    --ark-surface: #2b3035;
+    --ark-page-bg: #1a1d21;
+    --ark-text: #e8eaed;
+    --ark-muted: #adb5bd;
+    --ark-border: #3d444b;
+    --ark-shadow: 0 0.25rem 1rem rgba(0, 0, 0, 0.35);
+    --ark-nav-gradient: linear-gradient(90deg, #0a1628 0%, #152238 55%, #1a2d4a 100%);
+}
+
+html.dark-mode,
+body.dark-mode {
+    color-scheme: dark;
+}
+
+body.ark-app {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: var(--ark-text);
+}
+
+body.ark-app .content-wrapper {
+    background: var(--ark-page-bg) !important;
+}
+
+body.ark-app .content-header {
+    background: var(--ark-surface);
+    border-bottom: 3px solid var(--ark-accent);
+    margin-bottom: 0;
+    padding-bottom: 1rem;
+    box-shadow: var(--ark-shadow);
+}
+
+body.ark-app .content-header h1 {
+    color: var(--ark-text);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+body.ark-app .content {
+    padding-top: 1.25rem;
+}
+
+body.ark-app .card {
+    border: 1px solid var(--ark-border);
+    border-radius: var(--ark-radius);
+    box-shadow: var(--ark-shadow);
+}
+
+body.ark-app .card-header {
+    background: var(--ark-surface);
+    border-bottom: 1px solid var(--ark-border);
+    font-weight: 600;
+}
+
+body.ark-app .small-box,
+body.ark-app .info-box {
+    border-radius: var(--ark-radius);
+    box-shadow: var(--ark-shadow);
+    border: 1px solid var(--ark-border);
+}
+
+body.ark-app .btn-primary {
+    background-color: var(--ark-primary);
+    border-color: var(--ark-primary-dark);
+}
+
+body.ark-app .btn-primary:hover {
+    background-color: var(--ark-primary-dark);
+    border-color: var(--ark-primary-dark);
+}
+
+body.ark-app .table thead th {
+    border-bottom: 2px solid var(--ark-accent);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ark-muted);
+}
+
+nav.ark-main-nav.main-header {
+    background: var(--ark-nav-gradient) !important;
+    border-bottom: 3px solid var(--ark-accent) !important;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+}
+
+nav.ark-main-nav .navbar-nav .nav-link {
+    color: rgba(255, 255, 255, 0.92) !important;
+    font-weight: 500;
+    border-radius: 0.35rem;
+    margin: 0 0.1rem;
+}
+
+nav.ark-main-nav .navbar-nav .nav-link:hover,
+nav.ark-main-nav .navbar-nav .show > .nav-link {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff !important;
+}
+
+nav.ark-main-nav .brand-text,
+nav.ark-main-nav .navbar-brand {
+    color: #fff !important;
+    font-weight: 600;
+}
+
+nav.ark-main-nav.navbar-white.navbar-light,
+nav.ark-main-nav.navbar-dark {
+    background: var(--ark-nav-gradient) !important;
+}
+
+.ark-theme-toggle-btn {
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    color: #fff !important;
+    cursor: pointer;
+    padding: 0.35rem 0.75rem;
+    border-radius: 2rem;
+    font-size: 0.85rem;
+    transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.ark-theme-toggle-btn:hover {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+.ark-auth-theme .ark-theme-toggle-btn {
+    background: var(--ark-surface);
+    border: 1px solid var(--ark-border);
+    color: var(--ark-text) !important;
+    box-shadow: var(--ark-shadow);
+}
+
+body.login-page.ark-auth-page,
+body.register-page.ark-auth-page {
+    background: linear-gradient(135deg, #0d47a1 0%, #1565c0 40%, #00897b 100%);
+    min-height: 100vh;
+}
+
+body.dark-mode.login-page.ark-auth-page,
+body.dark-mode.register-page.ark-auth-page {
+    background: linear-gradient(135deg, #0a1628 0%, #152238 50%, #0d3d38 100%);
+}
+
+body.ark-auth-page .login-box,
+body.ark-auth-page .register-box {
+    width: 420px;
+    max-width: 92vw;
+}
+
+body.ark-auth-page .login-logo a,
+body.ark-auth-page .register-logo a {
+    color: #fff;
+    font-size: 1.75rem;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+body.ark-auth-page .card {
+    border: none;
+    border-radius: var(--ark-radius);
+    overflow: hidden;
+    box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.2);
+}
+
+body.ark-auth-page .login-card-body,
+body.ark-auth-page .register-card-body {
+    padding: 2rem 1.75rem;
+}
+
+body.ark-auth-page .login-box-msg {
+    font-weight: 600;
+    color: var(--ark-text);
+    margin-bottom: 1.25rem;
+}
+
+body.ark-auth-page .btn-primary {
+    padding: 0.6rem;
+    font-weight: 600;
+    border-radius: 0.5rem;
+}
+
+.ark-auth-theme {
+    position: fixed;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 1031;
+}
+
+body.ark-app .main-footer {
+    background: var(--ark-surface);
+    border-top: 1px solid var(--ark-border);
+    color: var(--ark-muted);
+    font-size: 0.875rem;
+}
+
+body.ark-app .main-footer .ark-footer-badge {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    margin-left: 0.5rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    border-radius: 1rem;
+    background: var(--ark-accent);
+    color: #fff;
+    vertical-align: middle;
+}
+
+body.dark-mode .bg-gradient-light {
+    background: linear-gradient(180deg, #3d444b 10%, #343a40 100%) !important;
+    color: #f8f9fa !important;
+}
+
+body.dark-mode .table-hover tbody tr:hover {
+    color: inherit;
+}
+
+body.dark-mode .text-dark.bg-white,
+body.dark-mode td.text-dark.bg-white,
+body.dark-mode th.text-dark.bg-white {
+    color: #f8f9fa !important;
+    background-color: #3a3f44 !important;
+}
+
+body.dark-mode .coal-ticker-container {
+    background-color: rgba(20, 22, 24, 0.92);
+    border-top-color: #495057;
+}
+
+body.dark-mode .powitheta-sync-ticker {
+    background-color: rgba(20, 22, 24, 0.92) !important;
+}
+
+@media print {
+    html.dark-mode,
+    body.dark-mode {
+        color-scheme: light;
+    }
+
+    body.dark-mode .content-wrapper,
+    body.dark-mode .card,
+    body.dark-mode .table {
+        background: #fff !important;
+        color: #000 !important;
+    }
+
+    .coal-ticker-container,
+    .powitheta-sync-ticker,
+    .ark-theme-toggle-btn,
+    .ark-auth-theme,
+    .ark-footer-badge {
+        display: none !important;
+    }
+}

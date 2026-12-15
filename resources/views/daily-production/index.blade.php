@@ -9,6 +9,7 @@
 @endsection
 
 @section('content')
+    @include('templates.partials.truncate-form', ['truncateRoute' => route('daily-production.truncate')])
     <div class="row">
         <div class="col-12">
             <div class="card">
@@ -33,13 +34,12 @@
                         <i class="fas fa-file-excel"></i> Import Excel
                     </a>
 
-                    {{-- @can('upload_data')
-                        <a href="{{ route('daily-production.truncate') }}"
-                            class="btn btn-sm btn-danger float-right {{ $is_data === 1 ? '' : 'disabled' }}"
-                            onclick="return confirm('Are You sure You want to delete all records?')">
+                    @can('upload_data')
+                        <button type="button" class="btn btn-sm btn-danger float-right {{ $is_data === 1 ? '' : 'disabled' }}"
+                            onclick="confirmDailyProductionTruncate()" {{ $is_data === 1 ? '' : 'disabled' }}>
                             <i class="fas fa-trash"></i> Truncate Table
-                        </a>
-                    @endcan --}}
+                        </button>
+                    @endcan
 
                     <a href="{{ route('daily-production.export-this-month') }}"
                         class="btn btn-sm btn-info {{ $is_data === 1 ? '' : 'disabled' }}">
@@ -171,5 +171,11 @@
                 }]
             });
         });
+
+        function confirmDailyProductionTruncate() {
+            if (confirm('Are you sure you want to delete all daily production records? This cannot be undone.')) {
+                document.getElementById('ark-truncate-form').submit();
+            }
+        }
     </script>
 @endsection

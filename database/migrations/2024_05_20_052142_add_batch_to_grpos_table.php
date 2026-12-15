@@ -13,6 +13,10 @@ class AddBatchToGrposTable extends Migration
      */
     public function up()
     {
+        if (Schema::hasColumn('grpos', 'batch')) {
+            return;
+        }
+
         Schema::table('grpos', function (Blueprint $table) {
             $table->integer('batch')->after('remarks')->default(0);
         });

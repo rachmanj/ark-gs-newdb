@@ -135,7 +135,7 @@
 
 @section('scripts')
     <!-- Chart.js -->
-    <script src="{{ asset('adminlte/plugins/chart.js/Chart.min.js') }}"></script>
+    <script src="{{ asset('adminlte/plugins/chart.js/Chart-4.js') }}"></script>
 
     <script>
         // Monthly Trends Chart with real data
@@ -183,5 +183,8 @@
                 }
             }
         });
+        if (window.ArkTheme) {
+            ArkTheme.applyChartJsTheme(monthlyTrendsChart);
+        }
     </script>
 @endsection

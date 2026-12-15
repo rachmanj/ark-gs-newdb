@@ -86,6 +86,10 @@ Route::get('/api/staging-modules-sync-status', function () {
     ]);
 })->name('api.staging-modules-sync-status');
 
+Route::get('/home', function () {
+    return redirect()->route('dashboard.daily.index');
+})->middleware('auth')->name('home');
+
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'index'])->name('login');
     Route::post('/login', [LoginController::class, 'authenticate'])->name('authenticate');
@@ -161,7 +165,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/data', [PowithetaController::class, 'data'])->name('data');
         Route::get('/data/this_year', [PowithetaController::class, 'data_this_year'])->name('data.this_year');
         Route::get('/', [PowithetaController::class, 'index'])->name('index');
-        Route::get('/truncate', [PowithetaController::class, 'truncate'])->name('truncate');
+        Route::post('/truncate', [PowithetaController::class, 'truncate'])->name('truncate');
         Route::get('/this_year', [PowithetaController::class, 'index_this_year'])->name('index_this_year');
         Route::get('/{id}', [PowithetaController::class, 'show'])->name('show');
         Route::post('/import_excel', [PowithetaController::class, 'import_excel'])->name('import_excel');
@@ -177,7 +181,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/data', [GrpoController::class, 'data'])->name('data');
         Route::get('/data/this_year', [GrpoController::class, 'data_this_year'])->name('data.this_year');
         Route::get('/', [GrpoController::class, 'index'])->name('index');
-        Route::get('/truncate', [GrpoController::class, 'truncate'])->name('truncate');
+        Route::post('/truncate', [GrpoController::class, 'truncate'])->name('truncate');
         Route::get('/this_year', [GrpoController::class, 'index_this_year'])->name('index_this_year');
         Route::get('/{id}', [GrpoController::class, 'show'])->name('show');
         Route::post('/import_excel', [GrpoController::class, 'import_excel'])->name('import_excel');
@@ -190,7 +194,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/data', [MigiController::class, 'data'])->name('data');
         Route::get('/data/this_year', [MigiController::class, 'data_this_year'])->name('data.this_year');
         Route::get('/', [MigiController::class, 'index'])->name('index');
-        Route::get('/truncate', [MigiController::class, 'truncate'])->name('truncate');
+        Route::post('/truncate', [MigiController::class, 'truncate'])->name('truncate');
         Route::get('/this_year', [MigiController::class, 'index_this_year'])->name('index_this_year');
         Route::get('/{id}', [MigiController::class, 'show'])->name('show');
         Route::post('/import_excel', [MigiController::class, 'import_excel'])->name('import_excel');
@@ -203,7 +207,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/data', [IncomingController::class, 'data'])->name('data');
         Route::get('/data/this_year', [IncomingController::class, 'data_this_year'])->name('data.this_year');
         Route::get('/', [IncomingController::class, 'index'])->name('index');
-        Route::get('/truncate', [IncomingController::class, 'truncate'])->name('truncate');
+        Route::post('/truncate', [IncomingController::class, 'truncate'])->name('truncate');
         Route::get('/this_year', [IncomingController::class, 'index_this_year'])->name('index_this_year');
         Route::get('/{id}', [IncomingController::class, 'show'])->name('show');
         Route::post('/import_excel', [IncomingController::class, 'import_excel'])->name('import_excel');
@@ -216,7 +220,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/', [DailyProductionController::class, 'index'])->name('index');
         Route::get('/create', [DailyProductionController::class, 'create'])->name('create');
         Route::post('/', [DailyProductionController::class, 'store'])->name('store');
-        Route::get('/truncate', [DailyProductionController::class, 'truncate'])->name('truncate');
+        Route::post('/truncate', [DailyProductionController::class, 'truncate'])->name('truncate');
         Route::get('/import', [DailyProductionController::class, 'import'])->name('import');
         Route::post('/import-excel', [DailyProductionController::class, 'importExcel'])->name('import-excel');
         Route::get('/export-this-month', [DailyProductionController::class, 'exportThisMonth'])->name('export-this-month');

@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             ProjectSeeder::class,
             ItemCategorySeeder::class,
+            DemoSeeder::class,
         ]);
     }
 }

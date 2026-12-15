@@ -1,10 +1,10 @@
 <!-- Navbar -->
-<nav class="main-header navbar navbar-expand-md navbar-light navbar-dark layout-fixed">
+<nav class="main-header navbar navbar-expand-md navbar-white navbar-light layout-fixed ark-main-nav">
     <div class="container">
         <a href="{{ route('dashboard.daily.index') }}"class="navbar-brand">
             <img src="{{ asset('adminlte/dist/img/AdminLTELogo.png') }}" alt="AdminLTE Logo"
                 class="brand-image img-circle elevation-3" style="opacity: .8">
-            <span class="brand-text text-white font-weight-light"><b>ARKA</b> - GS</span>
+            <span class="brand-text font-weight-light"><b>ARKA</b> - GS</span>
         </a>
 
         <button class="navbar-toggler order-1" type="button" data-toggle="collapse" data-target="#navbarCollapse"
@@ -27,6 +27,7 @@
 
         <!-- Right navbar links -->
         <ul class="order-1 order-md-3 navbar-nav navbar-no-expand ml-auto">
+            @include('templates.partials.theme-toggle')
             <li class="nav-item dropdown">
                 <a id="dropdownPayreq" href="#" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"
                     class="nav-link dropdown-toggle">{{ auth()->user()->name }} ({{ auth()->user()->project_code }})</a>

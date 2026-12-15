@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  @include('templates.partials.theme-init')
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ARK - GS | Login</title>
@@ -13,8 +14,11 @@
   <link rel="stylesheet" href="{{ asset('adminlte/plugins/icheck-bootstrap/icheck-bootstrap.min.css') }}">
   <!-- Theme style -->
   <link rel="stylesheet" href="{{ asset('adminlte/dist/css/adminlte.min.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/ark-theme.css') }}">
 </head>
-<body class="hold-transition login-page">
+<body class="hold-transition login-page ark-auth-page">
+<script>try{if(localStorage.getItem('ark-theme')==='dark'){document.body.classList.add('dark-mode');}}catch(e){}</script>
+@include('templates.partials.theme-toggle-auth')
 <div class="login-box">
   <div class="login-logo">
     <a href="#"><b>ARKA</b> - GS</a>
@@ -83,6 +87,7 @@
 <!-- AdminLTE App -->
 <script src="{{ asset('adminlte/dist/js/adminlte.min.js') }}"></script>
 <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="{{ asset('js/ark-theme.js') }}"></script>
 @include('templates.partials.powitheta-sync-ticker')
 </body>
 </html>
