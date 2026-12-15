@@ -60,6 +60,13 @@ return [
             'level' => env('LOG_LEVEL', 'debug'),
         ],
 
+        'dashboard' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/dashboard.log'),
+            'level' => env('LOG_LEVEL', 'debug'),
+            'days' => 14,
+        ],
+
         'daily' => [
             'driver' => 'daily',
             'path' => storage_path('logs/laravel.log'),

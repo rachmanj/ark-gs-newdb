@@ -516,7 +516,7 @@
 
 @section('scripts')
     <!-- Chart.js -->
-    <script src="{{ asset('adminlte/plugins/chart.js/Chart.min.js') }}"></script>
+    <script src="{{ asset('adminlte/plugins/chart.js/Chart-4.js') }}"></script>
 
     <!-- ApexCharts -->
     <script src="{{ asset('adminlte/plugins/apexcharts/apexcharts.min.js') }}"></script>
@@ -621,10 +621,10 @@
                 }
             };
 
-            monthlyChartInstances.monthlyBudgetChart = new ApexCharts(
+            monthlyChartInstances.monthlyBudgetChart = registerArkApexChart(new ApexCharts(
                 document.querySelector("#monthlyBudgetChart"),
                 options
-            );
+            ));
             monthlyChartInstances.monthlyBudgetChart.render();
         }
 
@@ -670,10 +670,10 @@
                 }]
             };
 
-            monthlyChartInstances.monthlyBudgetPieChart = new ApexCharts(
+            monthlyChartInstances.monthlyBudgetPieChart = registerArkApexChart(new ApexCharts(
                 document.querySelector("#monthlyBudgetPieChart"),
                 options
-            );
+            ));
             monthlyChartInstances.monthlyBudgetPieChart.render();
         }
 
@@ -731,10 +731,10 @@
                 }
             };
 
-            monthlyChartInstances.monthlyGrpoChart = new ApexCharts(
+            monthlyChartInstances.monthlyGrpoChart = registerArkApexChart(new ApexCharts(
                 document.querySelector("#monthlyGrpoChart"),
                 options
-            );
+            ));
             monthlyChartInstances.monthlyGrpoChart.render();
         }
 
@@ -795,10 +795,10 @@
                 }
             };
 
-            monthlyChartInstances.monthlyNpiChart = new ApexCharts(
+            monthlyChartInstances.monthlyNpiChart = registerArkApexChart(new ApexCharts(
                 document.querySelector("#monthlyNpiChart"),
                 options
-            );
+            ));
             monthlyChartInstances.monthlyNpiChart.render();
         }
 

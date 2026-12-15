@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\History;
+use App\Services\DashboardAggregationCache;
 use App\Services\MonthlyHistoryCaptureService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 
@@ -27,6 +29,7 @@ class HistoryController extends Controller
         ]);
 
         History::create(array_merge($validated_data, ['remarks' => $request->remarks]));
+        $this->invalidateDashboardCachesForHistory($validated_data);
 
         return redirect()->route('history.index')->with('success', 'History created successfully.');
     }
@@ -51,13 +54,19 @@ class HistoryController extends Controller
         ]);
 
         History::findOrFail($id)->update(array_merge($validated_data, ['remarks' => $request->remarks]));
+        $this->invalidateDashboardCachesForHistory($validated_data);
 
         return redirect()->route('history.index')->with('success', 'History updated successfully.');
     }
 
     public function destroy($id)
     {
-        History::findOrFail($id)->delete();
+        $history = History::findOrFail($id);
+        $this->invalidateDashboardCachesForHistory([
+            'date' => $history->date,
+            'periode' => $history->periode,
+        ]);
+        $history->delete();
 
         return redirect()->route('history.index')->with('success', 'History deleted successfully.');
     }
@@ -94,7 +103,26 @@ class HistoryController extends Controller
         ]);
 
         $monthlyHistoryCapture->captureFromDailyDashboard($request->capture_date);
+        DashboardAggregationCache::forgetMonthly(Carbon::parse($request->capture_date)->format('Y-m'));
+        DashboardAggregationCache::forgetYearlyLive();
+        DashboardAggregationCache::forgetDaily();
 
         return redirect()->route('history.index')->with('success', 'History generate successfully.');
+    }
+
+    private function invalidateDashboardCachesForHistory(array $validated): void
+    {
+        $date = Carbon::parse($validated['date']);
+
+        if (($validated['periode'] ?? null) === 'monthly') {
+            DashboardAggregationCache::forgetMonthly($date->format('Y-m'));
+        }
+
+        if (($validated['periode'] ?? null) === 'yearly') {
+            DashboardAggregationCache::forgetYearlyHistory($date->year);
+        }
+
+        DashboardAggregationCache::forgetYearlyLive();
+        DashboardAggregationCache::forgetDaily();
     }
 }

@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\History;
 use App\Models\Budget;
+use App\Models\History;
+use App\Services\DashboardAggregationCache;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class YearlyHistoryController extends Controller
 {
@@ -13,15 +16,21 @@ class YearlyHistoryController extends Controller
 
     public function index($year)
     {
-        $yearly = [
-            'year' => $year,
-            'reguler' => $this->reguler_history_yearly($year),
-            'capex' => $this->capex_history_yearly($year),
-            'grpo' => $this->grpo_history_yearly($year),
-            'npi' => $this->npi_history_yearly($year),
-        ];
+        $yearInt = (int) Carbon::parse($year)->year;
 
-        return $yearly;
+        return Cache::remember(
+            DashboardAggregationCache::yearlyHistoryKey($yearInt),
+            DashboardAggregationCache::ttlForYear($yearInt),
+            function () use ($year) {
+                return [
+                    'year' => $year,
+                    'reguler' => $this->reguler_history_yearly($year),
+                    'capex' => $this->capex_history_yearly($year),
+                    'grpo' => $this->grpo_history_yearly($year),
+                    'npi' => $this->npi_history_yearly($year),
+                ];
+            }
+        );
     }
 
     public function reguler_history_yearly($year)

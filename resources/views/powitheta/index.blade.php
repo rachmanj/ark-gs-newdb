@@ -9,6 +9,7 @@
 @endsection
 
 @section('content')
+    @include('templates.partials.truncate-form', ['truncateRoute' => route('powitheta.truncate')])
     @php
         $powithetaSapYearStart = \Carbon\Carbon::now()->startOfYear()->format('Y-m-d');
         $powithetaSapToday = \Carbon\Carbon::now()->format('Y-m-d');
@@ -434,7 +435,7 @@
                 cancelButtonText: 'Cancel'
             }).then((result) => {
                 if (result.isConfirmed) {
-                    window.location.href = '{{ route('powitheta.truncate') }}';
+                    document.getElementById('ark-truncate-form').submit();
                 }
             });
         }

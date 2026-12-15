@@ -6,9 +6,11 @@ use App\Models\Budget;
 use App\Models\Grpo;
 use App\Models\Incoming;
 use App\Models\Migi;
+use App\Services\DashboardAggregationCache;
 use App\Services\PoExclusionService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class YearlyIndexController extends Controller
@@ -31,14 +33,18 @@ class YearlyIndexController extends Controller
 
     public function index()
     {
-        $yearly = [
-            'reguler' => $this->reguler_yearly(),
-            'capex' => $this->capex_yearly(),
-            'grpo' => $this->grpo_index(),
-            'npi' => $this->npi_index(),
-        ];
-
-        return $yearly;
+        return Cache::remember(
+            DashboardAggregationCache::KEY_YEARLY_THIS_YEAR,
+            DashboardAggregationCache::ttlForYear((int) Carbon::now()->year),
+            function () {
+                return [
+                    'reguler' => $this->reguler_yearly(),
+                    'capex' => $this->capex_yearly(),
+                    'grpo' => $this->grpo_index(),
+                    'npi' => $this->npi_index(),
+                ];
+            }
+        );
     }
 
     public function reguler_yearly()

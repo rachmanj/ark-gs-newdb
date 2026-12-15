@@ -3,7 +3,8 @@
 <html lang="en">
 @include('templates.partials.head')
 
-<body class="hold-transition layout-top-nav layout-navbar-fixed">
+<body class="hold-transition layout-top-nav layout-navbar-fixed ark-app">
+<script>try{if(localStorage.getItem('ark-theme')==='dark'){document.body.classList.add('dark-mode');}}catch(e){}</script>
     <div class="wrapper">
 
         @include('templates.partials.navbar')
@@ -15,7 +16,7 @@
                 <div class="container">
                     <div class="row mb-2">
                         <div class="col-sm-6">
-                            <h1 class="m-0">@yield('title_page')</small></h1>
+                            @yield('title_page')
                         </div><!-- /.col -->
                         @include('templates.partials.breadcrumb')
                     </div><!-- /.row -->
@@ -26,6 +27,8 @@
             <!-- Main content -->
             <div class="content">
                 <div class="container">
+
+                    @include('templates.partials.dashboard-error-alert')
 
                     @yield('content')
 

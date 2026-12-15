@@ -562,7 +562,7 @@
                     }
                 };
 
-                chartInstances.budgetChart = new ApexCharts(document.querySelector("#budgetChart"), options);
+                chartInstances.budgetChart = registerArkApexChart(new ApexCharts(document.querySelector("#budgetChart"), options));
                 chartInstances.budgetChart.render();
             }
 
@@ -616,7 +616,7 @@
                     }]
                 };
 
-                chartInstances.budgetPieChart = new ApexCharts(document.querySelector("#budgetPieChart"), options);
+                chartInstances.budgetPieChart = registerArkApexChart(new ApexCharts(document.querySelector("#budgetPieChart"), options));
                 chartInstances.budgetPieChart.render();
             }
 
@@ -716,7 +716,7 @@
                     }
                 };
 
-                chartInstances.grpoChart = new ApexCharts(document.querySelector("#grpoChart"), options);
+                chartInstances.grpoChart = registerArkApexChart(new ApexCharts(document.querySelector("#grpoChart"), options));
                 chartInstances.grpoChart.render();
             }
 
@@ -777,7 +777,7 @@
                     colors: ['#008FFB']
                 };
 
-                chartInstances.grpoGaugeChart = new ApexCharts(document.querySelector("#grpoGaugeChart"), options);
+                chartInstances.grpoGaugeChart = registerArkApexChart(new ApexCharts(document.querySelector("#grpoGaugeChart"), options));
                 chartInstances.grpoGaugeChart.render();
             }
 
@@ -864,7 +864,7 @@
                     }
                 };
 
-                chartInstances.npiChart = new ApexCharts(document.querySelector("#npiChart"), options);
+                chartInstances.npiChart = registerArkApexChart(new ApexCharts(document.querySelector("#npiChart"), options));
                 chartInstances.npiChart.render();
             }
 
@@ -954,7 +954,7 @@
                     }
                 };
 
-                chartInstances.npiScatterChart = new ApexCharts(document.querySelector("#npiScatterChart"), options);
+                chartInstances.npiScatterChart = registerArkApexChart(new ApexCharts(document.querySelector("#npiScatterChart"), options));
                 chartInstances.npiScatterChart.render();
             }
 
@@ -1015,7 +1015,7 @@
                     }
                 };
 
-                chartInstances.radarChart = new ApexCharts(document.querySelector("#radarChart"), options);
+                chartInstances.radarChart = registerArkApexChart(new ApexCharts(document.querySelector("#radarChart"), options));
                 chartInstances.radarChart.render();
             }
 

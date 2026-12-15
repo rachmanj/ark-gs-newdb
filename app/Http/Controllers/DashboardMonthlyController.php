@@ -5,38 +5,63 @@ namespace App\Http\Controllers;
 use App\Models\Budget;
 use App\Models\History;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class DashboardMonthlyController extends Controller
 {
     public function index()
     {
-        // Get data for the current year and next year for the chart
         $currentYear = date('Y');
-        $yearlyData = $this->getYearlyChartData($currentYear);
+        $dashboardLoadError = null;
+        $yearlyData = ['labels' => [], 'datasets' => [], 'currentYear' => $currentYear, 'previousYear' => $currentYear - 1];
+
+        try {
+            $yearlyData = $this->getYearlyChartData($currentYear);
+        } catch (Throwable $e) {
+            Log::channel('dashboard')->error('Monthly dashboard index aggregation failed', [
+                'exception' => $e,
+            ]);
+            $dashboardLoadError = 'Monthly dashboard trend data could not be loaded. Please try again later.';
+        }
 
         return view('dashboard.monthly.index', [
-            'yearlyData' => $yearlyData
+            'yearlyData' => $yearlyData,
+            'dashboardLoadError' => $dashboardLoadError,
         ]);
     }
 
     public function display(Request $request)
     {
-        $projects = ['011C', '017C', '021C', '022C', '025C', '026C', 'APS', '023C'];
-        $data = app(MonthlyHistoryController::class)->index($request->month);
-
-        // Get data for the current year and next year for the chart
         $year = substr($request->month, 0, 4);
-        $yearlyData = $this->getYearlyChartData($year);
-        $poSentMatrix = $this->getPoSentMatrixByProject($year);
+        $dashboardLoadError = null;
+        $data = null;
+        $yearlyData = ['labels' => [], 'datasets' => [], 'currentYear' => $year, 'previousYear' => (int) $year - 1];
+        $poSentMatrix = ['year' => $year, 'projects' => [], 'totals' => ['months' => [], 'total' => null]];
+
+        try {
+            $data = app(MonthlyHistoryController::class)->index($request->month);
+            $yearlyData = $this->getYearlyChartData($year);
+            $poSentMatrix = $this->getPoSentMatrixByProject($year);
+        } catch (Throwable $e) {
+            Log::channel('dashboard')->error('Monthly dashboard display aggregation failed', [
+                'month' => $request->month,
+                'exception' => $e,
+            ]);
+            $dashboardLoadError = 'Monthly dashboard data could not be loaded. Please try again later.';
+            $data = [
+                'reguler' => ['sent_total' => 0, 'budget_total' => 0, 'reguler_monthly' => []],
+                'grpo' => ['total_grpo_amount' => 0, 'grpo' => []],
+                'npi' => ['npi' => []],
+            ];
+        }
 
         return view('dashboard.monthly.new_display', [
             'month' => $request->month,
-            // 'projects' => $projects,
-            // 'plant_budget' => $this->plant_budget($request->month),
-            // 'histories' => $this->monthly_history_amount($request->month),
             'data' => $data,
             'yearlyData' => $yearlyData,
-            'poSentMatrix' => $poSentMatrix
+            'poSentMatrix' => $poSentMatrix,
+            'dashboardLoadError' => $dashboardLoadError,
         ]);
     }
 

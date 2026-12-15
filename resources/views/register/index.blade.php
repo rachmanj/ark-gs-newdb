@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  @include('templates.partials.theme-init')
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ARKA | GS</title>
@@ -16,8 +17,11 @@
   <!-- Select2 -->
   <link rel="stylesheet" href="{{ asset('adminlte/plugins/select2/css/select2.min.css') }}">
   <link rel="stylesheet" href="{{ asset('adminlte/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/ark-theme.css') }}">
 </head>
-<body class="hold-transition register-page">
+<body class="hold-transition register-page ark-auth-page">
+<script>try{if(localStorage.getItem('ark-theme')==='dark'){document.body.classList.add('dark-mode');}}catch(e){}</script>
+@include('templates.partials.theme-toggle-auth')
 <div class="register-box">
   <div class="register-logo">
     <a href="#"><b>ARKA</b> - GS</a>
@@ -144,6 +148,7 @@
 <script src="{{ asset('adminlte/plugins/select2/js/select2.full.min.js') }}"></script>
 <!-- AdminLTE App -->
 <script src="{{ asset('adminlte/dist/js/adminlte.min.js') }}"></script>
+<script src="{{ asset('js/ark-theme.js') }}"></script>
 <script>
   $(function () {
     //Initialize Select2 Elements

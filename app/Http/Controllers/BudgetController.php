@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Budget;
 use App\Models\BudgetType;
+use App\Services\DashboardAggregationCache;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 
@@ -40,13 +42,17 @@ class BudgetController extends Controller
         // return $test;
         // die;
 
+        $budgetDate = $request->date.'-01';
+
         Budget::create([
-            'date' => $request->date . '-01',
+            'date' => $budgetDate,
             'budget_type_id' => $request->budget_type_id,
             'project_code' => $request->project_code,
             'amount' => $request->amount,
             'remarks' => $request->remarks,
         ]);
+
+        $this->invalidateDashboardCachesForBudgetDate($budgetDate);
 
         return redirect()->route('budget.index')->with('success', 'Budget has been added');
     }
@@ -72,12 +78,14 @@ class BudgetController extends Controller
         ]);
 
         $budget = Budget::find($id);
-        $budget->date = $request->date . '-01';
+        $budget->date = $request->date.'-01';
         $budget->budget_type_id = $request->budget_type_id;
         $budget->project_code = $request->project_code;
         $budget->amount = $request->amount;
         $budget->remarks = $request->remarks;
         $budget->save();
+
+        $this->invalidateDashboardCachesForBudgetDate($budget->date);
 
         return redirect()->route('budget.index')->with('success', 'Budget has been updated');
     }
@@ -85,7 +93,10 @@ class BudgetController extends Controller
     public function destroy($id)
     {
         $budget = Budget::findOrFail($id);
+        $budgetDate = $budget->date;
         $budget->delete();
+
+        $this->invalidateDashboardCachesForBudgetDate($budgetDate);
 
         return redirect()->route('budget.index')->with('success', 'Budget has been deleted');
     }
@@ -171,6 +182,17 @@ class BudgetController extends Controller
             ]);
         }
 
+        $this->invalidateDashboardCachesForBudgetDate($dest_month);
+
         return redirect()->route('budget.index')->with('success', 'Budget has been copied');
+    }
+
+    private function invalidateDashboardCachesForBudgetDate($date): void
+    {
+        $parsed = Carbon::parse($date);
+        DashboardAggregationCache::forgetYearlyLive();
+        DashboardAggregationCache::forgetDaily();
+        DashboardAggregationCache::forgetMonthly($parsed->format('Y-m'));
+        DashboardAggregationCache::forgetYearlyHistory((int) $parsed->year);
     }
 }

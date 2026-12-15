@@ -13,6 +13,10 @@ class AddBatchToMigisTable extends Migration
      */
     public function up()
     {
+        if (Schema::hasColumn('migis', 'batch')) {
+            return;
+        }
+
         Schema::table('migis', function (Blueprint $table) {
             $table->integer('batch')->after('uom')->default(0);
         });

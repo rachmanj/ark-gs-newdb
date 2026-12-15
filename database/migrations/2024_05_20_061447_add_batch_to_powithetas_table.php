@@ -13,6 +13,10 @@ class AddBatchToPowithetasTable extends Migration
      */
     public function up()
     {
+        if (Schema::hasColumn('powithetas', 'batch')) {
+            return;
+        }
+
         Schema::table('powithetas', function (Blueprint $table) {
             $table->integer('batch')->after('budget_type')->default(0);
         });
